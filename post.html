@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Post Details | Blog Platform</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/post.css">
+</head>
+<body>
+
+    <nav>
+
+        <div class="nav-container">
+
+            <h2>Blog Platform</h2>
+
+            <div>
+                <a href="index.html">Home</a>
+                <a href="dashboard.html">Dashboard</a>
+            </div>
+
+        </div>
+
+    </nav>
+
+    <div class="container">
+
+        <!-- Blog Post -->
+
+        <div class="card">
+
+            <h1 id="postTitle">
+                Loading...
+            </h1>
+
+            <p id="postContent">
+                Please wait...
+            </p>
+
+        </div>
+
+        <!-- Comments Section -->
+
+        <div class="card">
+
+            <h2>Comments</h2>
+
+            <div id="commentsContainer">
+
+                <p>No comments yet</p>
+
+            </div>
+
+        </div>
+
+        <!-- Add Comment -->
+
+        <div class="card">
+
+            <h2>Add Comment</h2>
+
+            <textarea
+                id="commentText"
+                rows="5"
+                placeholder="Write your comment..."
+            ></textarea>
+
+            <button onclick="addComment()">
+                Submit Comment
+            </button>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const BASE_URL = "http://localhost:8080/api";
+
+        // Get Post ID From URL
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const postId = params.get("id");
+
+        // Load Post Details
+
+        async function loadPost() {
+
+            try {
+
+                const response = await fetch(
+                    `${BASE_URL}/posts`
+                );
+
+                const posts = await response.json();
+
+                const post = posts.find(
+                    p => p.id == postId
+                );
+
+                if(post) {
+
+                    document.getElementById(
+                        "postTitle"
+                    ).innerText = post.title;
+
+                    document.getElementById(
+                        "postContent"
+                    ).innerText = post.content;
+
+                } else {
+
+                    document.getElementById(
+                        "postTitle"
+                    ).innerText = "Post Not Found";
+                }
+
+            } catch(error) {
+
+                console.log(error);
+            }
+        }
+
+        // Load Comments
+
+        async function loadComments() {
+
+            try {
+
+                const response = await fetch(
+                    `${BASE_URL}/comments/${postId}`
+                );
+
+                const comments = await response.json();
+
+                const container = document.getElementById(
+                    "commentsContainer"
+                );
+
+                if(comments.length === 0) {
+
+                    container.innerHTML =
+                        "<p>No comments yet</p>";
+
+                    return;
+                }
+
+                let output = "";
+
+                comments.forEach(comment => {
+
+                    output += `
+                        <div class="comment-card">
+
+                            <p>
+                                ${comment.text}
+                            </p>
+
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = output;
+
+            } catch(error) {
+
+                console.log(error);
+            }
+        }
+
+        // Add Comment
+
+        async function addComment() {
+
+            const text = document
+                .getElementById("commentText")
+                .value;
+
+            if(text.trim() === "") {
+
+                alert("Comment cannot be empty");
+
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    `${BASE_URL}/comments`,
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                            "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            text: text,
+
+                            post: {
+                                id: postId
+                            }
+                        })
+                    }
+                );
+
+                if(response.ok) {
+
+                    document.getElementById(
+                        "commentText"
+                    ).value = "";
+
+                    loadComments();
+
+                    alert("Comment Added");
+
+                } else {
+
+                    alert("Failed to add comment");
+                }
+
+            } catch(error) {
+
+                console.log(error);
+
+                alert("Server Error");
+            }
+        }
+
+        loadPost();
+
+        loadComments();
+
+    </script>
+
+</body>
+</html>

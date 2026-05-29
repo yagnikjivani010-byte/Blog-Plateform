@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Blog Platform</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Navbar -->
+
+    <nav>
+
+        <div class="nav-container">
+
+            <h2>Blog Platform</h2>
+
+            <div class="nav-links">
+
+                <a href="index.html">
+                    Home
+                </a>
+
+                <a href="login.html">
+                    Login
+                </a>
+
+                <a href="register.html">
+                    Register
+                </a>
+
+                <a href="dashboard.html">
+                    Dashboard
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <!-- Main Content -->
+
+    <div class="container">
+
+        <div class="hero-section">
+
+            <h1>
+                Welcome to Blog Platform
+            </h1>
+
+            <p>
+                Read blogs, share ideas, and connect
+                with developers.
+            </p>
+
+        </div>
+
+        <!-- Blog Posts -->
+
+        <div id="postsContainer">
+
+            <div class="loading">
+                Loading posts...
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+
+        const BASE_URL =
+            "http://localhost:8080/api";
+
+        async function loadPosts() {
+
+            try {
+
+                const response = await fetch(
+                    `${BASE_URL}/posts`
+                );
+
+                const posts = await response.json();
+
+                const container =
+                    document.getElementById(
+                        "postsContainer"
+                    );
+
+                if(posts.length === 0) {
+
+                    container.innerHTML = `
+                        <div class="card">
+
+                            <h2>
+                                No Posts Available
+                            </h2>
+
+                            <p>
+                                Be the first person
+                                to create a blog post.
+                            </p>
+
+                        </div>
+                    `;
+
+                    return;
+                }
+
+                let output = "";
+
+                posts.reverse().forEach(post => {
+
+                    output += `
+
+                        <div class="card post-card">
+
+                            <h2>
+                                ${post.title}
+                            </h2>
+
+                            <p>
+                                ${
+                                    post.content.length > 200
+                                    ? post.content.substring(0, 200) + "..."
+                                    : post.content
+                                }
+                            </p>
+
+                            <a
+                                href="post.html?id=${post.id}"
+                                class="read-more-btn"
+                            >
+                                Read More
+                            </a>
+
+                        </div>
+
+                    `;
+                });
+
+                container.innerHTML = output;
+
+            } catch(error) {
+
+                console.log(error);
+
+                document.getElementById(
+                    "postsContainer"
+                ).innerHTML = `
+
+                    <div class="card">
+
+                        <h2>
+                            Failed to Load Posts
+                        </h2>
+
+                    </div>
+
+                `;
+            }
+        }
+
+        loadPosts();
+
+    </script>
+
+</body>
+</html>
